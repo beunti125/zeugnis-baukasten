@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zeugnis-Baukasten – Zeugnistexte für die Grundschule</title>
+<style>
+  :root{
+    --papier:#faf7f0; --karte:#ffffff; --tinte:#1f2a44; --grau:#6b7080; --linie:#e4ded0;
+    --tafel:#2f5d50; --tafel-hell:#e7f0ec; --marker:#fff1a8; --rot:#b3412e;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--papier);color:var(--tinte);font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  h1,h2,h3{font-family:Georgia,"Times New Roman",serif;font-weight:normal;margin:0}
+  button{font:inherit;cursor:pointer}
+  input,select,textarea{font:inherit;color:inherit}
+  header{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:14px 22px;border-bottom:1px solid var(--linie);background:var(--karte)}
+  header h1{font-size:24px}
+  header h1 span{background:linear-gradient(transparent 55%,var(--marker) 55%)}
+  .hinweis-lokal{color:var(--tafel);font-size:13px;display:flex;align-items:center;gap:6px}
+  .hinweis-lokal::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--tafel)}
+  .leiste{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+  .btn{border:1px solid var(--linie);background:var(--karte);border-radius:8px;padding:7px 12px;color:var(--tinte)}
+  .btn:hover{border-color:var(--tafel)}
+  .btn.haupt{background:var(--tafel);color:#fff;border-color:var(--tafel)}
+  .btn.klein{padding:4px 9px;font-size:13px}
+  .btn.gefahr{color:var(--rot)}
+  main{display:grid;grid-template-columns:250px 1fr 380px;gap:18px;padding:18px 22px;align-items:start}
+  @media (max-width:1100px){main{grid-template-columns:220px 1fr}.vorschau{grid-column:1/-1}}
+  @media (max-width:700px){main{grid-template-columns:1fr}}
+  .karte{background:var(--karte);border:1px solid var(--linie);border-radius:12px;padding:14px}
+  .klasse h2,.vorschau h2{font-size:19px;margin-bottom:10px}
+  .kinder{list-style:none;margin:0 0 10px;padding:0}
+  .kinder li{display:flex;align-items:center;gap:6px;padding:7px 8px;border-radius:8px;cursor:pointer}
+  .kinder li:hover{background:var(--papier)}
+  .kinder li.aktiv{background:var(--tafel-hell);font-weight:600}
+  .kinder li .fortschritt{margin-left:auto;font-size:12px;color:var(--grau);font-weight:normal}
+  .neu{display:flex;flex-direction:column;gap:6px;border-top:1px dashed var(--linie);padding-top:10px}
+  .neu input,.neu select{border:1px solid var(--linie);border-radius:8px;padding:6px 8px;background:#fff}
+  .gratis{font-size:12px;color:var(--grau);margin-top:8px}
+  .gratis b{color:var(--tinte)}
+  .leer{color:var(--grau);text-align:center;padding:40px 10px}
+  .gruppe{margin-bottom:16px}
+  .gruppe-kopf{display:flex;align-items:baseline;gap:10px;margin-bottom:6px}
+  .gruppe-kopf h3{font-size:18px}
+  .gruppe-kopf label{font-size:13px;color:var(--grau);margin-left:auto}
+  .bereich{display:grid;grid-template-columns:190px 1fr;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid #f1ede3}
+  .bereich:last-child{border-bottom:0}
+  .bereich .name{font-size:14px}
+  .stufen{display:flex;gap:5px;flex-wrap:wrap}
+  .stufe{border:1px solid var(--linie);background:#fff;border-radius:999px;padding:3px 11px;font-size:13px;color:var(--tinte)}
+  .stufe.an{background:var(--tafel);color:#fff;border-color:var(--tafel)}
+  .stufe.weg{color:var(--grau)}
+  .stufe.weg.an{background:#d9d4c7;color:var(--tinte);border-color:#d9d4c7}
+  @media (max-width:700px){.bereich{grid-template-columns:1fr}}
+  .extra textarea,.extra select{width:100%;border:1px solid var(--linie);border-radius:8px;padding:7px;background:#fff}
+  .extra label{display:block;font-size:13px;color:var(--grau);margin:8px 0 4px}
+  .vorschau{position:sticky;top:18px}
+  .vorschau textarea{width:100%;min-height:380px;border:1px solid var(--linie);border-radius:8px;padding:10px;font-family:Georgia,serif;font-size:15px;line-height:1.6;resize:vertical;background:#fffdf7}
+  .vorschau .knopfreihe{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .warnung{background:var(--marker);border-radius:8px;padding:6px 10px;font-size:13px;margin-bottom:8px;display:none}
+  .warnung.zeigen{display:block}
+  .zeichen{font-size:12px;color:var(--grau);margin-top:4px}
+  dialog{border:1px solid var(--linie);border-radius:12px;max-width:460px;color:var(--tinte)}
+  dialog::backdrop{background:rgba(31,42,68,.35)}
+  dialog h2{font-size:21px;margin-bottom:8px}
+  dialog input{width:100%;border:1px solid var(--linie);border-radius:8px;padding:8px;margin:8px 0}
+  .meldung{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--tinte);color:#fff;padding:8px 16px;border-radius:8px;opacity:0;transition:opacity .2s;pointer-events:none}
+  .meldung.zeigen{opacity:1}
+  #vorlageDialog{max-width:900px;width:95vw;max-height:92vh;padding:0}
+  .vd-kopf{position:sticky;top:0;background:#fff;border-bottom:1px solid var(--linie);padding:14px 18px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;z-index:2}
+  .vd-kopf h2{margin:0 auto 0 0}
+  .vd-inhalt{padding:14px 18px}
+  .vd-inhalt fieldset{border:1px solid var(--linie);border-radius:10px;margin:0 0 14px;padding:10px 12px}
+  .vd-inhalt legend{font-family:Georgia,serif;font-size:17px;padding:0 6px}
+  .vd-reihe{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+  .vd-inhalt input,.vd-inhalt textarea{width:100%;border:1px solid var(--linie);border-radius:8px;padding:6px 8px;background:#fff;margin:0}
+  .vd-inhalt textarea{font-size:13px;min-height:96px;resize:vertical}
+  .vd-inhalt .btn{white-space:nowrap}
+  .vd-inhalt small{color:var(--grau);display:block;margin:2px 0 4px}
+  .vd-bereich{border-top:1px dashed var(--linie);padding:10px 0}
+  .vd-bereich-kopf,.vd-gruppe-kopf{display:flex;gap:8px;align-items:center;margin-bottom:6px}
+  .vd-stufen{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:8px}
+  .platzhalter code{background:var(--marker);padding:0 4px;border-radius:4px}
+  footer{padding:10px 22px 24px;color:var(--grau);font-size:12px}
+  footer a{color:var(--grau)}
+</style>
+</head>
+<body>
+<header>
+  <h1><span>Zeugnis-Baukasten</span></h1>
+  <div class="hinweis-lokal">Alle Daten bleiben auf diesem Gerät</div>
+  <div class="leiste">
+    <button class="btn" id="vorlageOeffnen">Schulvorlage</button>
+    <button class="btn" id="exportWord">Klasse als Word</button>
+    <button class="btn" id="exportText">Klasse als Text</button>
+    <button class="btn" id="sichern">Sicherung speichern</button>
+    <button class="btn" id="laden">Sicherung laden</button>
+    <input type="file" id="ladenDatei" accept=".json,application/json" hidden>
+    <button class="btn haupt" id="freischalten">Vollversion</button>
+  </div>
+</header>
+
+<main>
+  <section class="karte klasse">
+    <h2>Meine Klasse</h2>
+    <ul class="kinder" id="kinder"></ul>
+    <form class="neu" id="neuForm">
+      <input id="neuName" placeholder="Vorname des Kindes" maxlength="40" autocomplete="off" required>
+      <select id="neuForm_g" aria-label="Pronomen">
+        <option value="m">er (Junge)</option>
+        <option value="w">sie (Mädchen)</option>
+        <option value="d">nur Vorname, kein Pronomen</option>
+      </select>
+      <button class="btn" type="submit">Kind hinzufügen</button>
+    </form>
+    <div class="gratis" id="gratisInfo"></div>
+  </section>
+
+  <section class="karte" id="auswahl"></section>
+
+  <section class="karte vorschau">
+    <h2>Zeugnistext</h2>
+    <div class="warnung" id="warnung">Du hast den Text von Hand geändert. Neue Klicks ändern ihn erst, wenn du auf „Text neu erzeugen“ drückst.</div>
+    <textarea id="text" placeholder="Wähle links ein Kind und klicke die Stufen an. Der Text entsteht hier automatisch und lässt sich frei bearbeiten."></textarea>
+    <div class="zeichen" id="zeichen"></div>
+    <div class="knopfreihe">
+      <button class="btn haupt" id="kopieren">Kopieren</button>
+      <button class="btn" id="variante">Andere Formulierung</button>
+      <button class="btn" id="neuErzeugen">Text neu erzeugen</button>
+    </div>
+  </section>
+</main>
+
+<footer>
+  Die Formulierungen sind Vorschläge. Bitte prüfe jeden Text vor der Übernahme ins Zeugnis.
+  Ob du Schülerdaten auf deinem Gerät verarbeiten darfst, regelt dein Bundesland bzw. deine Schule.
+  · <a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a>
+</footer>
+
+<dialog id="lizenzDialog">
+  <h2>Vollversion freischalten</h2>
+  <p id="lizenzStatus">Die Gratis-Version reicht für 3 Kinder. Mit dem Jahrespass schreibst du Zeugnisse für beliebig viele Kinder und Klassen, ein Schuljahr lang.</p>
+  <p><a class="btn haupt" id="kaufLink" href="#" target="_blank" rel="noopener">Jahrespass kaufen (9,90 €)</a></p>
+  <label for="lizenzKey">Lizenzschlüssel aus der Kauf-E-Mail:</label>
+  <input id="lizenzKey" placeholder="XXXXXXXX-XXXX-XXXX-XXXX-XXXXXXXXXXXX" autocomplete="off">
+  <div style="display:flex;gap:8px;justify-content:flex-end">
+    <button class="btn" id="lizenzZu">Schließen</button>
+    <button class="btn haupt" id="lizenzPruefen">Freischalten</button>
+  </div>
+</dialog>
+
+<dialog id="vorlageDialog">
+  <div class="vd-kopf">
+    <h2>Schulvorlage</h2>
+    <button class="btn klein" id="vorlageExport">Als Datei fürs Kollegium speichern</button>
+    <button class="btn klein" id="vorlageImport">Vorlage laden</button>
+    <input type="file" id="vorlageDatei" accept=".json,application/json" hidden>
+    <button class="btn klein gefahr" id="vorlageReset">Standard wiederherstellen</button>
+    <button class="btn" id="vorlageAbbrechen">Abbrechen</button>
+    <button class="btn haupt" id="vorlageSpeichern">Übernehmen</button>
+  </div>
+  <div class="vd-inhalt" id="vorlageInhalt"></div>
+</dialog>
+
+<div class="meldung" id="meldung"></div>
+
+<script src="bausteine.js"></script>
+<script>
+// ===== Einstellungen (nach Einrichtung von Polar ausfüllen) =====
+const KONFIG = {
+  GRATIS_KINDER: 3,
+  POLAR_ORG_ID: "f45afda2-623a-4ce0-a984-e2da6fe453c8",        // Organisations-ID aus Polar (Settings), sonst ist Freischalten aus
+  POLAR_BENEFIT_ID: "1192a242-5945-4bc5-a7f1-c99b6632e827",    // optional: nur Schlüssel dieses Lizenz-Vorteils annehmen
+  KAUF_LINK: "https://buy.polar.sh/polar_cl_XK8aRVp0JiS39wKSuEtB1ogVFZPWebhWwQNpB2qfuND",            // Checkout-Link aus Polar
+};
+
+// ===== Speicher =====
+const SPEICHER = "zeugnisbaukasten.v1";
+const LIZENZ = "zeugnisbaukasten.lizenz";
+let daten = laden() || { kinder: [], aktiv: null, gruppenAus: {} };
+
+function laden(){ try{ return JSON.parse(localStorage.getItem(SPEICHER)); }catch(e){ return null; } }
+function speichern(){ localStorage.setItem(SPEICHER, JSON.stringify(daten)); }
+function lizenz(){ try{ return JSON.parse(localStorage.getItem(LIZENZ)) || {}; }catch(e){ return {}; } }
+function istVoll(){ const l = lizenz(); return !!(l.gueltig && (!l.bis || new Date(l.bis) > new Date())); }
+
+
+// ===== Schulvorlage (Bereiche, Stufen, Formulierungen, Kopfdaten) =====
+const VORLAGE = "zeugnisbaukasten.vorlage";
+function ausAltformat(t){ return t.replace(/\{[Xx]\}/g,"[Name]").replace(/\{D\}/g,"[ihm/ihr]").replace(/\{[Ss]\}/g,"[seine/ihre]"); }
+function standardVorlage(){
+  return { typ:"zeugnisbaukasten-vorlage", version:1, vorlagenName:"Standard Grundschule", schule:"", klasse:"", schuljahr:"",
+    stufen:[...STUFEN],
+    gruppen: BAUSTEINE.map(g => ({ gruppe:g.gruppe, bereiche:g.bereiche.map(b => ({ id:b.id, name:b.name, stufen:b.stufen.map(v => v.map(ausAltformat)) })) })),
+    abschluss: ABSCHLUSS.map(ausAltformat) };
+}
+function ladeVorlage(){ try{ return JSON.parse(localStorage.getItem(VORLAGE)); }catch(e){ return null; } }
+function speichereVorlage(){ localStorage.setItem(VORLAGE, JSON.stringify(vorlage)); }
+function gueltigeVorlage(v){ return v && Array.isArray(v.gruppen) && Array.isArray(v.stufen) && v.stufen.length === 4 && v.gruppen.every(g => Array.isArray(g.bereiche)); }
+let vorlage = ladeVorlage();
+if (!gueltigeVorlage(vorlage)) vorlage = standardVorlage();
+
+const $ = id => document.getElementById(id);
+function meldung(t){ const m=$("meldung"); m.textContent=t; m.classList.add("zeigen"); clearTimeout(m._t); m._t=setTimeout(()=>m.classList.remove("zeigen"),2200); }
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function neueId(){ return Math.random().toString(36).slice(2,10); }
+function kind(){ return daten.kinder.find(k => k.id === daten.aktiv); }
+
+// ===== Text-Erzeugung =====
+function genitiv(name){ return /[sßxz]$/i.test(name) ? name + "’" : name + "s"; }
+function formen(k){
+  const p = { m:{X:"Er",x:"er",D:"ihm",S:"Seine",s:"seine"}, w:{X:"Sie",x:"sie",D:"ihr",S:"Ihre",s:"ihre"} }[k.g];
+  const n = k.name.trim(), gen = genitiv(n);
+  return { name:{X:n,x:n,D:n,S:gen,s:gen}, pron: p || {X:n,x:n,D:n,S:gen,s:gen} };
+}
+function hash(s){ let h=0; for(const c of s) h=(h*31 + c.charCodeAt(0))|0; return Math.abs(h); }
+function satz(vorl, f, mitName){
+  let erster = true;
+  return vorl.replace(/\[(Name|ihm\/ihr|seine\/ihre)\]/gi, (m, t, off, str) => {
+    const q = (erster && mitName) ? f.name : f.pron;
+    erster = false;
+    const anfang = off === 0 || /[.!?:]\s*$/.test(str.slice(0, off));
+    t = t.toLowerCase();
+    const key = t === "name" ? (anfang ? "X" : "x") : t === "ihm/ihr" ? "D" : (anfang ? "S" : "s");
+    let r = q[key];
+    if (anfang) r = r.charAt(0).toUpperCase() + r.slice(1);
+    return r;
+  });
+}
+function absatz(saetze, f){
+  return saetze.map((v, i) => satz(v, f, i % 3 === 0)).join(" ");
+}
+function erzeugeText(k){
+  const f = formen(k), teile = [];
+  for (const g of vorlage.gruppen){
+    if (daten.gruppenAus[g.gruppe]) continue;
+    const saetze = [];
+    for (const b of g.bereiche){
+      const st = k.wahl[b.id];
+      if (st === undefined || st === null) continue;
+      const var_ = (b.stufen[st] || []).filter(v => v.trim());
+      if (!var_.length) continue;
+      saetze.push(var_[hash(k.seed + b.id) % var_.length]);
+    }
+    if (saetze.length) teile.push(absatz(saetze, f));
+  }
+  let schluss = [];
+  if (k.eigen && k.eigen.trim()) schluss.push(k.eigen.trim());
+  if (k.abschluss !== "" && k.abschluss !== undefined && k.abschluss !== null && vorlage.abschluss[k.abschluss]) schluss.push(satz(vorlage.abschluss[k.abschluss], f, false));
+  if (schluss.length) teile.push(schluss.join(" "));
+  return teile.join("\n\n");
+}
+function textVon(k){ return k.manuell ? k.text : erzeugeText(k); }
+
+// ===== Anzeige =====
+function zeigeKinder(){
+  const ul = $("kinder"); ul.innerHTML = "";
+  const anzahlBereiche = vorlage.gruppen.filter(g=>!daten.gruppenAus[g.gruppe]).reduce((a,g)=>a+g.bereiche.length,0);
+  daten.kinder.forEach(k => {
+    const li = document.createElement("li");
+    if (k.id === daten.aktiv) li.className = "aktiv";
+    const fertig = vorlage.gruppen.filter(g=>!daten.gruppenAus[g.gruppe]).flatMap(g=>g.bereiche).filter(b=>k.wahl[b.id]!==undefined).length;
+    li.innerHTML = `<span>${esc(k.name)}</span><span class="fortschritt">${fertig}/${anzahlBereiche}</span>`;
+    li.onclick = () => { daten.aktiv = k.id; speichern(); alles(); };
+    ul.appendChild(li);
+  });
+  const voll = istVoll();
+  $("gratisInfo").innerHTML = voll ? "<b>Vollversion aktiv.</b> Beliebig viele Kinder."
+    : `Gratis-Version: <b>${Math.min(daten.kinder.length, KONFIG.GRATIS_KINDER)} von ${KONFIG.GRATIS_KINDER}</b> Kindern.`;
+  $("freischalten").textContent = voll ? "Vollversion aktiv" : "Vollversion";
+}
+
+function zeigeAuswahl(){
+  const box = $("auswahl"), k = kind();
+  if (!k){ box.innerHTML = `<div class="leer"><h2>Los geht’s</h2><p>Trage links die Vornamen deiner Klasse ein. Dann klickst du pro Kind an, wie es arbeitet und lernt.</p></div>`; return; }
+  let h = `<div class="gruppe-kopf"><h2>${esc(k.name)}</h2><button class="btn klein gefahr" id="loeschen" style="margin-left:auto">Kind entfernen</button></div>`;
+  for (const g of vorlage.gruppen){
+    const aus = !!daten.gruppenAus[g.gruppe];
+    h += `<div class="gruppe"><div class="gruppe-kopf"><h3>${esc(g.gruppe)}</h3><label><input type="checkbox" data-gruppe="${esc(g.gruppe)}" ${aus?"":"checked"}> im Zeugnis (ganze Klasse)</label></div>`;
+    if (!aus) for (const b of g.bereiche){
+      h += `<div class="bereich"><div class="name">${esc(b.name)}</div><div class="stufen">`;
+      vorlage.stufen.forEach((s,i) => { h += `<button class="stufe ${k.wahl[b.id]===i?"an":""}" data-b="${b.id}" data-s="${i}">${s}</button>`; });
+      h += `<button class="stufe weg ${k.wahl[b.id]===undefined?"an":""}" data-b="${b.id}" data-s="-1">weglassen</button></div></div>`;
+    }
+    h += `</div>`;
+  }
+  h += `<div class="extra"><label for="eigen">Eigener Satz (z. B. besondere Stärke oder Fortschritt)</label><textarea id="eigen" rows="2">${esc(k.eigen||"")}</textarea>
+    <label for="abschluss">Schlusssatz</label><select id="abschluss"><option value="">kein Schlusssatz</option>${vorlage.abschluss.map((a,i)=>`<option value="${i}" ${String(k.abschluss)===String(i)?"selected":""}>${esc(satz(a, formen(k), false))}</option>`).join("")}</select></div>`;
+  box.innerHTML = h;
+
+  box.querySelectorAll(".stufe").forEach(btn => btn.onclick = () => {
+    const s = +btn.dataset.s;
+    if (s < 0) delete k.wahl[btn.dataset.b]; else k.wahl[btn.dataset.b] = s;
+    speichern(); zeigeKinder(); zeigeAuswahl(); zeigeText();
+  });
+  box.querySelectorAll("input[data-gruppe]").forEach(cb => cb.onchange = () => {
+    if (cb.checked) delete daten.gruppenAus[cb.dataset.gruppe]; else daten.gruppenAus[cb.dataset.gruppe] = true;
+    speichern(); alles();
+  });
+  $("eigen").oninput = e => { k.eigen = e.target.value; speichern(); zeigeText(); };
+  $("abschluss").onchange = e => { k.abschluss = e.target.value === "" ? "" : +e.target.value; speichern(); zeigeText(); };
+  $("loeschen").onclick = () => {
+    if (!confirm(`${k.name} wirklich entfernen? Die Auswahl für dieses Kind geht verloren.`)) return;
+    daten.kinder = daten.kinder.filter(x => x.id !== k.id);
+    daten.aktiv = daten.kinder[0]?.id || null; speichern(); alles();
+  };
+}
+
+function zeigeText(){
+  const k = kind(), ta = $("text");
+  if (!k){ ta.value = ""; ta.disabled = true; $("zeichen").textContent = ""; $("warnung").classList.remove("zeigen"); return; }
+  ta.disabled = false;
+  if (document.activeElement !== ta) ta.value = textVon(k);
+  $("warnung").classList.toggle("zeigen", !!k.manuell && k.text !== erzeugeText(k));
+  $("zeichen").textContent = `${ta.value.length} Zeichen`;
+}
+function alles(){ zeigeKinder(); zeigeAuswahl(); zeigeText(); }
+
+// ===== Bedienung =====
+$("neuForm").onsubmit = e => {
+  e.preventDefault();
+  const name = $("neuName").value.trim(); if (!name) return;
+  if (!istVoll() && daten.kinder.length >= KONFIG.GRATIS_KINDER){ $("lizenzDialog").showModal(); return; }
+  const k = { id: neueId(), name, g: $("neuForm_g").value, wahl: {}, seed: neueId(), eigen: "", abschluss: "", manuell: false, text: "" };
+  daten.kinder.push(k); daten.aktiv = k.id; speichern();
+  $("neuName").value = ""; $("neuName").focus(); alles();
+};
+$("text").oninput = e => { const k = kind(); if (!k) return; k.manuell = true; k.text = e.target.value; speichern(); $("zeichen").textContent = `${e.target.value.length} Zeichen`; };
+$("text").onblur = zeigeText;
+$("neuErzeugen").onclick = () => { const k = kind(); if (!k) return; k.manuell = false; k.text = ""; speichern(); zeigeText(); };
+$("variante").onclick = () => { const k = kind(); if (!k) return; k.seed = neueId(); k.manuell = false; speichern(); zeigeText(); };
+$("kopieren").onclick = async () => {
+  const t = $("text").value; if (!t) return;
+  try { await navigator.clipboard.writeText(t); } catch(e){ $("text").select(); document.execCommand("copy"); }
+  meldung("Text kopiert");
+};
+
+function datei(name, inhalt, typ){
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([inhalt], {type: typ}));
+  a.download = name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 1000);
+}
+function exportKinder(){ return istVoll() ? daten.kinder : daten.kinder.slice(0, KONFIG.GRATIS_KINDER); }
+$("exportText").onclick = () => {
+  if (!daten.kinder.length) return meldung("Noch keine Kinder eingetragen");
+  const kopf = [vorlage.schule, vorlage.klasse ? "Klasse " + vorlage.klasse : "", vorlage.schuljahr].filter(Boolean).join(" · ");
+  datei("Zeugnistexte.txt", (kopf ? kopf + "\n\n\n" : "") + exportKinder().map(k => `${k.name}\n${"-".repeat(k.name.length)}\n${textVon(k)}`).join("\n\n\n"), "text/plain;charset=utf-8");
+};
+$("exportWord").onclick = () => {
+  if (!daten.kinder.length) return meldung("Noch keine Kinder eingetragen");
+  const kopf = [vorlage.schule, vorlage.klasse ? "Klasse " + vorlage.klasse : "", vorlage.schuljahr].filter(Boolean).join(" · ");
+  const body = (kopf ? `<p style="color:#555">${esc(kopf)}</p>` : "") + exportKinder().map(k => `<h2>${esc(k.name)}</h2>` + textVon(k).split(/\n\n+/).map(p => `<p>${esc(p)}</p>`).join("")).join("");
+  const html = `<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word"><head><meta charset="utf-8"><style>body{font-family:Arial;font-size:11pt}h2{font-size:13pt;margin-top:18pt}</style></head><body>${body}</body></html>`;
+  datei("Zeugnistexte.doc", "﻿" + html, "application/msword");
+};
+$("sichern").onclick = () => {
+  datei(`Zeugnis-Baukasten-Sicherung-${new Date().toISOString().slice(0,10)}.json`, JSON.stringify({...daten, vorlage}, null, 1), "application/json");
+  meldung("Sicherung gespeichert");
+};
+$("laden").onclick = () => $("ladenDatei").click();
+$("ladenDatei").onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const d = JSON.parse(await f.text());
+    if (!Array.isArray(d.kinder)) throw 0;
+    if (daten.kinder.length && !confirm("Die aktuelle Klasse wird durch die Sicherung ersetzt. Fortfahren?")) return;
+    daten = { kinder: d.kinder, aktiv: d.aktiv || d.kinder[0]?.id || null, gruppenAus: d.gruppenAus || {} };
+    if (gueltigeVorlage(d.vorlage)) { vorlage = d.vorlage; speichereVorlage(); }
+    speichern(); alles(); meldung("Sicherung geladen");
+  } catch(_) { meldung("Diese Datei ist keine gültige Sicherung"); }
+  e.target.value = "";
+};
+
+// ===== Lizenz (Polar License Keys, öffentlicher Prüf-Endpunkt) =====
+$("kaufLink").href = KONFIG.KAUF_LINK;
+$("freischalten").onclick = () => {
+  const l = lizenz();
+  $("lizenzStatus").textContent = istVoll()
+    ? `Vollversion aktiv${l.bis ? " bis " + new Date(l.bis).toLocaleDateString("de-DE") : ""}.`
+    : "Die Gratis-Version reicht für 3 Kinder. Mit dem Jahrespass schreibst du Zeugnisse für beliebig viele Kinder und Klassen, ein Schuljahr lang.";
+  $("lizenzDialog").showModal();
+};
+$("lizenzZu").onclick = () => $("lizenzDialog").close();
+$("lizenzPruefen").onclick = async () => {
+  const key = $("lizenzKey").value.trim();
+  if (!key) return;
+  if (!KONFIG.POLAR_ORG_ID){ meldung("Freischaltung ist noch nicht eingerichtet"); return; }
+  try {
+    const body = { key, organization_id: KONFIG.POLAR_ORG_ID };
+    if (KONFIG.POLAR_BENEFIT_ID) body.benefit_id = KONFIG.POLAR_BENEFIT_ID;
+    const r = await fetch("https://api.polar.sh/v1/customer-portal/license-keys/validate", {
+      method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(body) });
+    const j = await r.json().catch(() => ({}));
+    if (r.ok && j.status === "granted"){
+      localStorage.setItem(LIZENZ, JSON.stringify({ gueltig: true, key, bis: j.expires_at || null, geprueft: new Date().toISOString() }));
+      $("lizenzDialog").close(); meldung("Vollversion freigeschaltet"); alles();
+    } else {
+      meldung(r.status === 404 ? "Schlüssel nicht gefunden oder abgelaufen" : "Schlüssel nicht gültig");
+    }
+  } catch(e){ meldung("Keine Verbindung. Bitte später erneut versuchen."); }
+};
+
+// ===== Schulvorlage bearbeiten =====
+function vorlageFormular(v){
+  let h = `<p class="platzhalter">Hier passt du den Baukasten an deine Schule an: eigene Bereiche, Stufen und Formulierungen. Schreibe pro Zeile eine Formulierung. Platzhalter: <code>[Name]</code> wird zum Vornamen oder zu er/sie, <code>[ihm/ihr]</code> und <code>[seine/ihre]</code> passen sich an das Kind an. Groß- und Kleinschreibung am Satzanfang regelt das Tool.</p>
+  <fieldset><legend>Schule und Klasse (erscheint im Word-Export)</legend><div class="vd-reihe">
+    <label>Name der Vorlage<input data-f="vorlagenName" value="${esc(v.vorlagenName||"")}"></label>
+    <label>Schule<input data-f="schule" value="${esc(v.schule||"")}" placeholder="z. B. Grundschule am Park"></label>
+    <label>Klasse<input data-f="klasse" value="${esc(v.klasse||"")}" placeholder="z. B. 3b"></label>
+    <label>Schuljahr<input data-f="schuljahr" value="${esc(v.schuljahr||"")}" placeholder="z. B. 2026/27, 1. Halbjahr"></label>
+  </div></fieldset>
+  <fieldset><legend>Namen der vier Stufen</legend><div class="vd-reihe">${v.stufen.map((s,i)=>`<input data-stufe="${i}" value="${esc(s)}">`).join("")}</div></fieldset>`;
+  v.gruppen.forEach((g, gi) => {
+    h += `<fieldset data-gi="${gi}"><legend>${esc(g.gruppe)}</legend>
+      <div class="vd-gruppe-kopf"><input data-gname value="${esc(g.gruppe)}" aria-label="Name der Gruppe"><button class="btn klein gefahr" data-weg-gruppe="${gi}">Gruppe löschen</button></div>`;
+    g.bereiche.forEach((b, bi) => {
+      h += `<div class="vd-bereich" data-bi="${bi}" data-id="${esc(b.id)}"><div class="vd-bereich-kopf"><input data-bname value="${esc(b.name)}" aria-label="Name des Bereichs"><button class="btn klein gefahr" data-weg-bereich="${gi}:${bi}">Bereich löschen</button></div><div class="vd-stufen">`;
+      v.stufen.forEach((s, si) => { h += `<label><small>${esc(s)}</small><textarea data-si="${si}">${esc((b.stufen[si]||[]).join("\n"))}</textarea></label>`; });
+      h += `</div></div>`;
+    });
+    h += `<button class="btn klein" data-neu-bereich="${gi}">+ Bereich hinzufügen</button></fieldset>`;
+  });
+  h += `<p><button class="btn klein" id="neueGruppe">+ Gruppe hinzufügen (z. B. Englisch, Musik)</button></p>
+  <fieldset><legend>Schlusssätze</legend><small>Pro Zeile ein Satz.</small><textarea id="vdAbschluss" rows="4">${esc(v.abschluss.join("\n"))}</textarea></fieldset>`;
+  return h;
+}
+function vorlageLesen(){
+  const box = $("vorlageInhalt"), v = { typ:"zeugnisbaukasten-vorlage", version:1 };
+  box.querySelectorAll("[data-f]").forEach(i => v[i.dataset.f] = i.value.trim());
+  v.stufen = [...box.querySelectorAll("[data-stufe]")].map((i, n) => i.value.trim() || vorlage.stufen[n]);
+  v.gruppen = [...box.querySelectorAll("fieldset[data-gi]")].map(fs => ({
+    gruppe: fs.querySelector("[data-gname]").value.trim() || "Ohne Namen",
+    bereiche: [...fs.querySelectorAll(".vd-bereich")].map(d => ({
+      id: d.dataset.id, name: d.querySelector("[data-bname]").value.trim() || "Ohne Namen",
+      stufen: [...d.querySelectorAll("textarea[data-si]")].map(t => t.value.split("\n").map(z => z.trim()).filter(Boolean))
+    }))
+  }));
+  v.abschluss = $("vdAbschluss").value.split("\n").map(z => z.trim()).filter(Boolean);
+  return v;
+}
+let entwurf = null;
+function vorlageZeigen(){
+  $("vorlageInhalt").innerHTML = vorlageFormular(entwurf);
+  const box = $("vorlageInhalt");
+  const neu = fn => { entwurf = vorlageLesen(); fn(); vorlageZeigen(); };
+  box.querySelectorAll("[data-weg-gruppe]").forEach(b => b.onclick = () => { if (confirm("Diese Gruppe mit allen Bereichen löschen?")) neu(() => entwurf.gruppen.splice(+b.dataset.wegGruppe, 1)); });
+  box.querySelectorAll("[data-weg-bereich]").forEach(b => b.onclick = () => { const [gi, bi] = b.dataset.wegBereich.split(":").map(Number); neu(() => entwurf.gruppen[gi].bereiche.splice(bi, 1)); });
+  box.querySelectorAll("[data-neu-bereich]").forEach(b => b.onclick = () => neu(() => entwurf.gruppen[+b.dataset.neuBereich].bereiche.push({ id: "b" + neueId(), name: "Neuer Bereich", stufen: [[], [], [], []] })));
+  $("neueGruppe").onclick = () => neu(() => entwurf.gruppen.push({ gruppe: "Neue Gruppe", bereiche: [{ id: "b" + neueId(), name: "Neuer Bereich", stufen: [[], [], [], []] }] }));
+}
+$("vorlageOeffnen").onclick = () => { entwurf = JSON.parse(JSON.stringify(vorlage)); vorlageZeigen(); $("vorlageDialog").showModal(); };
+$("vorlageAbbrechen").onclick = () => $("vorlageDialog").close();
+$("vorlageSpeichern").onclick = () => { vorlage = vorlageLesen(); speichereVorlage(); $("vorlageDialog").close(); alles(); meldung("Schulvorlage übernommen"); };
+$("vorlageReset").onclick = () => { if (!confirm("Alle eigenen Bereiche und Formulierungen durch den Standard ersetzen?")) return; entwurf = standardVorlage(); vorlageZeigen(); };
+$("vorlageExport").onclick = () => {
+  const v = vorlageLesen(), name = (v.vorlagenName || v.schule || "Schulvorlage").replace(/[^\wäöüÄÖÜß -]/g, "").trim() || "Schulvorlage";
+  datei(`${name}.zeugnisvorlage.json`, JSON.stringify(v, null, 1), "application/json");
+  meldung("Vorlage gespeichert. Diese Datei kannst du an Kolleginnen und Kollegen weitergeben.");
+};
+$("vorlageImport").onclick = () => $("vorlageDatei").click();
+$("vorlageDatei").onchange = async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try { const v = JSON.parse(await f.text()); if (!gueltigeVorlage(v)) throw 0; entwurf = v; vorlageZeigen(); meldung("Vorlage geladen. Mit „Übernehmen“ aktivieren."); }
+  catch(_) { meldung("Diese Datei ist keine gültige Schulvorlage"); }
+  e.target.value = "";
+};
+
+alles();
+</script>
+</body>
+</html>
